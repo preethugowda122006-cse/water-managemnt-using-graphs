@@ -1,0 +1,135 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0B1220;
+  color: #E2E8F0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.aq-page-enter {
+  animation: aqFadeSlideIn 220ms ease-out both;
+}
+
+@keyframes aqFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aq-card-hover {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.aq-card-hover:hover {
+  transform: translateY(-1px);
+  border-color: #38BDF8;
+  box-shadow: 0 8px 20px -12px rgba(56, 189, 248, 0.35);
+}
+
+.aq-beacon {
+  animation: aqPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes aqPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.graph-grid-bg {
+  background-color: #070D18;
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.06), transparent 55%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+/* SVG interactive graph styles */
+.aq-edge-line {
+  transition: stroke 200ms ease, stroke-width 200ms ease, opacity 200ms ease;
+  cursor: pointer;
+}
+
+.aq-edge-hit {
+  cursor: pointer;
+}
+
+.aq-edge-flow {
+  stroke-dasharray: 8 10;
+  animation: aqFlowDash 1.1s linear infinite;
+}
+
+.aq-edge-flow-alt {
+  stroke-dasharray: 10 8;
+  animation: aqFlowDash 0.85s linear infinite;
+}
+
+.aq-flow-paused .aq-edge-flow,
+.aq-flow-paused .aq-edge-flow-alt {
+  animation-play-state: paused;
+}
+
+@keyframes aqFlowDash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.aq-node-group {
+  cursor: grab;
+  transition: filter 150ms ease;
+}
+
+.aq-node-group:active {
+  cursor: grabbing;
+}
+
+.aq-node-group:hover {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+}
+
+.aq-node-ring-trav {
+  animation: aqTravPulse 1s ease-in-out infinite;
+}
+
+@keyframes aqTravPulse {
+  0%, 100% {
+    stroke-opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    stroke-opacity: 0.4;
+  }
+}
+
+/* Subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27354F;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
