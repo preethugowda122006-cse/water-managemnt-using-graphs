@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard — AquaGrid Smart Water Distribution Network Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar (Shared Shell) -->
+  <header class="sticky top-0 z-30 bg-dark-surface-container-low border-b border-dark-outline-variant px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-md bg-water flex items-center justify-center text-on-water">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+        </div>
+        <div>
+          <span class="font-headline text-title-md text-dark-on-surface block leading-tight">AquaGrid</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant block">Water Distribution Network Simulator</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-1">
+        <a href="index.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Dashboard</span>
+        </a>
+        <a href="simulator.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Network Simulator</span>
+        </a>
+        <a href="map.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Geographical Map</span>
+        </a>
+        <a href="analytics.html" aria-current="page" class="px-3.5 py-2 rounded bg-dark-surface-container-high text-dark-primary font-label text-label-lg border border-dark-outline-variant">
+          <span>Analytics</span>
+        </a>
+        <a href="about.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>About Project</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <span id="analytics-status-pill" role="status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+          <span class="w-2 h-2 rounded-full bg-success"></span>
+          <span id="analytics-status-text">Network Nominal</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-6 aq-page-enter">
+
+    <section class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface">Network Analytics &amp; Resilience Summary</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant">Live connectivity distribution, pipeline health breakdown, and neighbourhood supply coverage computed from graph state.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="ana-restore" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-md text-success">healing</span>
+          <span>Restore All Pipelines</span>
+        </button>
+        <a href="simulator.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-water text-on-water font-label text-label-lg hover:bg-dark-primary">
+          <span class="material-symbols-outlined text-title-md">schema</span>
+          <span>Open Simulator</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Summary KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+      <article class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+        <header class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-dark-on-surface-variant">Connected vs Disconnected Locations</h2>
+          <span class="material-symbols-outlined text-success text-title-md">hub</span>
+        </header>
+        <div class="flex items-baseline gap-3">
+          <span id="ana-connected" class="font-headline text-display-lg text-success tabular-nums">8</span>
+          <span class="font-body text-body-md text-dark-on-surface-variant">Connected</span>
+          <span id="ana-disconnected" class="font-headline text-headline-lg text-danger tabular-nums ml-auto">0</span>
+          <span class="font-body text-body-md text-dark-on-surface-variant">Affected</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+          <div id="ana-connected-bar" class="h-full bg-success rounded-full transition-all duration-300" style="width: 100%;"></div>
+        </div>
+      </article>
+
+      <article class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+        <header class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-dark-on-surface-variant">Active vs Failed Pipelines</h2>
+          <span class="material-symbols-outlined text-water text-title-md">timeline</span>
+        </header>
+        <div class="flex items-baseline gap-3">
+          <span id="ana-active-pipes" class="font-headline text-display-lg text-water tabular-nums">11</span>
+          <span class="font-body text-body-md text-dark-on-surface-variant">Active</span>
+          <span id="ana-failed-pipes" class="font-headline text-headline-lg text-warning tabular-nums ml-auto">0</span>
+          <span class="font-body text-body-md text-dark-on-surface-variant">Failed</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+          <div id="ana-pipes-bar" class="h-full bg-water rounded-full transition-all duration-300" style="width: 100%;"></div>
+        </div>
+      </article>
+
+      <article class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+        <header class="flex items-center justify-between">
+          <h2 class="font-title text-title-sm text-dark-on-surface-variant">Alternative Route Redundancy</h2>
+          <span class="material-symbols-outlined text-dark-primary text-title-md">alt_route</span>
+        </header>
+        <div class="flex items-baseline gap-3">
+          <span id="ana-redundancy-count" class="font-headline text-display-lg text-dark-primary tabular-nums">0</span>
+          <span id="ana-redundancy-label" class="font-body text-body-md text-dark-on-surface-variant">Zones with redundant feeds</span>
+        </div>
+        <p id="ana-redundancy-detail" class="font-body text-body-sm text-dark-on-surface-variant"></p>
+      </article>
+    </section>
+
+    <!-- Charts & Neighbourhood Coverage -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- Flow Capacity Bar Chart -->
+      <article class="lg:col-span-7 bg-dark-surface-container border border-dark-outline-variant rounded-md p-5 flex flex-col gap-4">
+        <header class="flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-title text-title-md text-dark-on-surface">Zone Flow Allocation (ML/d)</h2>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Real-time hydraulic delivery across residential distribution zones</p>
+          </div>
+          <span id="ana-total-flow" class="font-mono text-mono-sm text-dark-primary tabular-nums">Total: 172 / 172 ML/d</span>
+        </header>
+
+        <div id="ana-zone-bars" class="flex flex-col gap-3.5 pt-2"></div>
+      </article>
+
+      <!-- Neighbourhood Status Table -->
+      <div class="lg:col-span-5 bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+        <div class="px-4 py-3.5 border-b border-dark-outline-variant flex items-center justify-between">
+          <h2 class="font-title text-title-md text-dark-on-surface">Neighbourhood Supply Status</h2>
+          <span id="ana-zones-online" class="font-mono text-mono-sm text-success">4/4 Online</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase">Zone</th>
+                <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase">BFS Hops</th>
+                <th scope="col" class="px-4 py-2.5 font-label text-label-sm text-dark-on-surface-variant uppercase">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ana-zone-table" class="divide-y divide-dark-outline-variant"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Pipeline Health Telemetry Table -->
+    <section class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-title text-title-md text-dark-on-surface">Pipeline Telemetry &amp; Fault Matrix</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Click status controls to test operational impact directly from telemetry.</p>
+        </div>
+        <span id="ana-pipe-breakdown" class="font-mono text-mono-sm text-dark-on-surface-variant"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Pipeline ID</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Route</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Capacity</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Distance</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Status</th>
+              <th scope="col" class="px-4 py-3 font-label text-label-sm text-dark-on-surface-variant uppercase">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ana-pipe-table" class="divide-y divide-dark-outline-variant"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-body-sm text-dark-on-surface-variant">
+      <span>AquaGrid Smart City Infrastructure • Adjacency-List Graph Engine (BFS / DFS)</span>
+      <span class="font-mono text-mono-sm">v2.4 Telemetry Build</span>
+    </div>
+  </footer>
+
+  <script defer src="js/network-data.js"></script>
+  <script defer src="js/graph.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/ui-common.js"></script>
+  <script defer src="js/page-analytics.js"></script>
+</body>
+</html>

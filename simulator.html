@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Simulator — AquaGrid Smart Water Distribution Network Simulator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar (Shared Shell) -->
+  <header class="sticky top-0 z-30 bg-dark-surface-container-low border-b border-dark-outline-variant px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-md bg-water flex items-center justify-center text-on-water">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+        </div>
+        <div>
+          <span class="font-headline text-title-md text-dark-on-surface block leading-tight">AquaGrid</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant block">Water Distribution Network Simulator</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex flex-wrap items-center gap-1">
+        <a href="index.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Dashboard</span>
+        </a>
+        <a href="simulator.html" aria-current="page" class="px-3.5 py-2 rounded bg-dark-surface-container-high text-dark-primary font-label text-label-lg border border-dark-outline-variant">
+          <span>Network Simulator</span>
+        </a>
+        <a href="map.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Geographical Map</span>
+        </a>
+        <a href="analytics.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>Analytics</span>
+        </a>
+        <a href="about.html" class="px-3.5 py-2 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg transition-colors duration-state-change">
+          <span>About Project</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <span id="sim-status-pill" role="status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+          <span class="w-2 h-2 rounded-full bg-success"></span>
+          <span id="sim-status-text">Network Nominal</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex flex-col gap-5 aq-page-enter">
+
+    <!-- Header -->
+    <section class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface">Interactive Network Simulator &amp; Route Lab</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant">Full-workbench failure injection, BFS affected-zone detection, and shortest alternative route visualization.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="sim-vis-bfs" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-md">play_arrow</span>
+          <span>Run BFS</span>
+        </button>
+        <button id="sim-vis-dfs" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-dark-surface-container-high text-warning border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-md">explore</span>
+          <span>Run DFS</span>
+        </button>
+        <button id="sim-configs" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-md text-dark-primary">save</span>
+          <span>Save / Load</span>
+        </button>
+        <button id="sim-restore" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-bright">
+          <span class="material-symbols-outlined text-title-md text-success" aria-hidden="true">healing</span>
+          <span>Restore All Pipelines</span>
+        </button>
+        <button id="sim-reset" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-water text-on-water font-label text-label-lg hover:bg-dark-primary">
+          <span class="material-symbols-outlined text-title-md">restart_alt</span>
+          <span>Reset</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3-Column Workbench: Left Failure & Manage (3) | Center Graph (6) | Right BFS/Alt Route (3) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Panel: Failure Simulation & Quick Topology -->
+      <div class="lg:col-span-3 flex flex-col gap-4">
+        <article class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-dark-on-surface">Pipeline Failure Control</h2>
+            <span class="material-symbols-outlined text-warning text-title-md">bolt</span>
+          </header>
+          <p class="font-body text-body-sm text-dark-on-surface-variant">Click any pipeline status below to test live BFS rerouting.</p>
+          <div id="sim-edge-buttons" class="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1"></div>
+        </article>
+
+        <article class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-sm text-dark-on-surface">Topology Builder</h2>
+            <span class="material-symbols-outlined text-water text-title-md">add_circle</span>
+          </header>
+          <form id="sim-add-node-form" class="flex flex-col gap-2">
+            <input id="sim-node-name" type="text" required placeholder="New location name" class="w-full rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface text-body-sm px-2.5 py-1.5">
+            <div class="flex gap-2">
+              <select id="sim-node-type" class="flex-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface text-body-sm px-2 py-1.5">
+                <option value="residential">Residential</option>
+                <option value="tank">Overhead Tank</option>
+                <option value="treatment">Treatment</option>
+                <option value="reservoir">Reservoir</option>
+              </select>
+              <button type="submit" class="px-3 py-1.5 rounded bg-water text-on-water font-label text-label-sm hover:bg-dark-primary">Add</button>
+            </div>
+          </form>
+          <form id="sim-add-edge-form" class="flex flex-col gap-2 pt-2 border-t border-dark-outline-variant">
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="sim-edge-from" aria-label="From node" class="rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface text-body-sm px-2 py-1.5"></select>
+              <select id="sim-edge-to" aria-label="To node" class="rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface text-body-sm px-2 py-1.5"></select>
+            </div>
+            <button type="submit" class="w-full px-3 py-1.5 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-bright">Connect Pipeline</button>
+          </form>
+        </article>
+      </div>
+
+      <!-- Center: Large Interactive Graph -->
+      <div class="lg:col-span-6 bg-dark-surface-container-low border border-dark-outline-variant rounded-lg overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-dark-outline-variant bg-dark-surface-container flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-title text-title-sm text-dark-on-surface">Live Topology Canvas</span>
+            <span class="font-mono text-mono-sm text-success">Green = Alt BFS</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="sim-play" type="button" title="Play simulation" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-water text-on-water font-label text-label-sm hover:bg-dark-primary">
+              <span class="material-symbols-outlined text-title-sm">play_arrow</span>
+              <span>Play</span>
+            </button>
+            <button id="sim-pause" type="button" title="Pause simulation" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-bright">
+              <span class="material-symbols-outlined text-title-sm">pause</span>
+              <span>Pause</span>
+            </button>
+            <button id="sim-step" type="button" title="Step-by-step traversal" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:bg-dark-surface-bright">
+              <span class="material-symbols-outlined text-title-sm">skip_next</span>
+              <span>Step</span>
+            </button>
+            <select id="sim-speed" aria-label="Simulation speed" class="rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-mono text-mono-sm px-1.5 py-0.5">
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="sim-zoom-out" type="button" aria-label="Zoom out" class="w-7 h-7 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-bright">
+              <span class="material-symbols-outlined text-title-sm">zoom_out</span>
+            </button>
+            <span id="sim-zoom-readout" class="font-mono text-mono-sm text-dark-on-surface-variant px-1 tabular-nums">100%</span>
+            <button id="sim-zoom-in" type="button" aria-label="Zoom in" class="w-7 h-7 rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-bright">
+              <span class="material-symbols-outlined text-title-sm">zoom_in</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="sim-trav-banner" class="hidden px-4 py-2 bg-dark-surface-container-high border-b border-dark-outline-variant flex items-center justify-between gap-2">
+          <span id="sim-trav-text" class="font-mono text-mono-sm text-dark-primary"></span>
+          <button id="sim-trav-stop" type="button" class="font-label text-label-sm text-danger hover:underline">Stop</button>
+        </div>
+
+        <div class="relative w-full graph-grid-bg" style="height: 480px;">
+          <svg id="sim-svg" viewBox="0 0 860 500" class="w-full h-full select-none cursor-grab">
+            <defs>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"></path></marker>
+              <marker id="arrow-alt" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E"></path></marker>
+              <marker id="arrow-leak" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"></path></marker>
+              <marker id="arrow-blocked" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"></path></marker>
+              <marker id="arrow-maint" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"></path></marker>
+              <marker id="arrow-dry" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#3B526B"></path></marker>
+            </defs>
+            <g id="sim-viewport">
+              <g id="sim-edges"></g>
+              <g id="sim-particles"></g>
+              <g id="sim-nodes"></g>
+            </g>
+          </svg>
+
+          <!-- Floating Inspector -->
+          <div id="sim-inspector" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:w-72 bg-dark-surface-container-high border border-dark-outline-variant rounded-md p-3 shadow-lg">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div>
+                <span id="sim-insp-type" class="font-mono text-mono-sm text-dark-primary uppercase"></span>
+                <h3 id="sim-insp-title" class="font-title text-title-sm text-dark-on-surface"></h3>
+              </div>
+              <button id="sim-insp-close" type="button" aria-label="Close inspector" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+                <span class="material-symbols-outlined text-title-md">close</span>
+              </button>
+            </div>
+            <p id="sim-insp-desc" class="font-body text-body-sm text-dark-on-surface-variant mb-2"></p>
+            <div id="sim-insp-actions" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="px-4 py-3 border-t border-dark-outline-variant bg-dark-surface-container">
+          <span class="font-label text-label-sm text-dark-on-surface-variant block mb-1">Adjacency List (Active Edges)</span>
+          <div id="adj-list-preview" class="font-mono text-mono-sm text-dark-primary leading-relaxed break-words"></div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Affected Areas & Alternative Route Visualization -->
+      <div class="lg:col-span-3 flex flex-col gap-4">
+        <article class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-dark-on-surface">Affected Areas (BFS)</h2>
+            <span class="material-symbols-outlined text-danger text-title-md">location_off</span>
+          </header>
+          <div id="sim-affected" class="flex flex-col gap-2"></div>
+        </article>
+
+        <article class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-4 flex flex-col gap-3">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-dark-on-surface">Alternative Routes</h2>
+            <span class="material-symbols-outlined text-success text-title-md">alt_route</span>
+          </header>
+          <div id="sim-alt-routes" class="flex flex-col gap-2"></div>
+        </article>
+
+        <article class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-4 flex flex-col gap-2">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-sm text-dark-on-surface">DFS Traversal Order</h2>
+            <span class="material-symbols-outlined text-warning text-title-md">explore</span>
+          </header>
+          <p id="sim-dfs-order" class="font-mono text-mono-sm text-dark-primary break-words"></p>
+        </article>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-body-sm text-dark-on-surface-variant">
+      <span>AquaGrid Smart City Infrastructure • Adjacency-List Graph Engine (BFS / DFS)</span>
+      <span class="font-mono text-mono-sm">v2.4 Telemetry Build</span>
+    </div>
+  </footer>
+
+  <script defer src="js/network-data.js"></script>
+  <script defer src="js/graph.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/svg-renderer.js"></script>
+  <script defer src="js/ui-common.js"></script>
+  <script defer src="js/page-simulator.js"></script>
+</body>
+</html>
